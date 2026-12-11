@@ -20,7 +20,7 @@ function Sidebar({ mobileOpen, onClose, collapsed }) {
         onClick={onClose}
         className={`fixed inset-0 z-30 bg-slate-950/30 transition-opacity md:hidden ${mobileOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}
       />
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 transition-all duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${collapsed ? 'md:w-[76px] md:px-3' : 'md:w-72'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 transition-all duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${collapsed ? 'md:w-19 md:px-3' : 'md:w-72'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center gap-3 px-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
             <BriefcaseBusiness aria-hidden="true" className="h-5 w-5" />
@@ -43,7 +43,7 @@ function Sidebar({ mobileOpen, onClose, collapsed }) {
               aria-label={collapsed ? label : undefined}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${collapsed ? 'md:justify-center md:px-0' : ''} ${isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
             >
-              <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+              <Icon aria-hidden="true" className="h-4.5 w-4.5" />
               <span className={collapsed ? 'md:hidden' : ''}>{label}</span>
             </NavLink>
           ))}

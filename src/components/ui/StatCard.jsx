@@ -1,6 +1,6 @@
 function StatCard({ title, value, icon: Icon, subtitle, trend }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025]">
+    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2.5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-slate-500">{title}</p>

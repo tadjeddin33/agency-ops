@@ -105,7 +105,7 @@ function ClientsPage() {
         <StatCard title="Inactive clients" value={inactiveCount} icon={Building2} subtitle="Past or paused relationships" />
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025]">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/2.5">
         <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">All clients</h3>
@@ -159,7 +159,7 @@ function ClientsPage() {
             </div>
 
             <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[850px] text-left text-sm">
+              <table className="w-full min-w-212.5 text-left text-sm">
                 <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   <tr>
                     <th className="px-5 py-3">Client</th>
