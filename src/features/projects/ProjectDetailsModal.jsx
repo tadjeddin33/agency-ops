@@ -98,7 +98,7 @@ function ProjectDetailsModal({ projectId, onClose }) {
                   <li key={task.id} className="flex flex-col gap-3 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${task.status === 'done' ? 'bg-emerald-500' : task.status === 'doing' ? 'bg-blue-500' : 'bg-slate-300'}`} />
-                      <span className={`min-w-0 break-words text-sm ${task.status === 'done' ? 'text-slate-400 line-through' : 'text-slate-700'}`}>{task.title}</span>
+                      <span className={`min-w-0 wrap-break-word text-sm ${task.status === 'done' ? 'text-slate-400 line-through' : 'text-slate-700'}`}>{task.title}</span>
                     </div>
                     <div className="flex items-center justify-end gap-2">
                       <Badge status={task.status} className="hidden sm:inline-flex" />

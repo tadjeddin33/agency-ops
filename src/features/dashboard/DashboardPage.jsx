@@ -43,7 +43,7 @@ function DashboardPage() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025]">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/2.5">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">Project pulse</h3>
@@ -68,7 +68,7 @@ function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025]">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2.5">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">Recent invoices</h3>

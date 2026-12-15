@@ -25,3 +25,40 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 3px solid rgb(99 102 241 / 35%);
   outline-offset: 2px;
 }
+
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  [data-print-invoice],
+  [data-print-invoice] * {
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+
+  [data-print-invoice] {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-hidden] {
+    display: none !important;
+  }
+}
