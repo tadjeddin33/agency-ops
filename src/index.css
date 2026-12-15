@@ -37,7 +37,17 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   body {
     min-height: 0 !important;
     height: auto !important;
+    overflow: visible !important;
     background: #fff !important;
+  }
+
+  /* Collapse the app's layout wrappers and remove their siblings to avoid blank print pages. */
+  body *:has([data-print-modal]) {
+    display: contents !important;
+  }
+
+  body *:not(:has([data-print-modal])):not([data-print-modal]):not([data-print-modal] *) {
+    display: none !important;
   }
 
   body * {
@@ -45,10 +55,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   [data-print-modal] {
-    position: fixed !important;
-    inset: 0 !important;
+    position: static !important;
+    inset: auto !important;
     display: block !important;
     overflow: visible !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
     padding: 0 !important;
     background: transparent !important;
     backdrop-filter: none !important;
@@ -99,6 +112,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     overflow: visible !important;
     color: #0f172a !important;
     print-color-adjust: exact;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
   }
 
   [data-print-only] { display: flex !important; }
