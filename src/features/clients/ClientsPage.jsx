@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Building2, Eye, FileText, Mail, Pencil, Phone, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
@@ -28,17 +28,12 @@ function ClientsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [formOpen, setFormOpen] = useState(false)
   const [editingClient, setEditingClient] = useState(null)
-  const [detailsClientId, setDetailsClientId] = useState(null)
+  const [openedClientId, setOpenedClientId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
   const selectedClientId = searchParams.get('selected')
-
-  // Deep links from Global Search open a client only after the service data is available.
-  useEffect(() => {
-    if (selectedClientId && clients.some((client) => client.id === selectedClientId)) {
-      setDetailsClientId(selectedClientId)
-    }
-  }, [clients, selectedClientId])
+  // Derive deep-linked selection from current service data so a matching URL opens immediately.
+  const detailsClientId = clients.some((client) => client.id === selectedClientId) ? selectedClientId : openedClientId
 
   const activeCount = clients.filter((client) => client.status === 'active').length
   const inactiveCount = clients.length - activeCount
@@ -85,7 +80,7 @@ function ClientsPage() {
   }
 
   function closeDetails() {
-    setDetailsClientId(null)
+    setOpenedClientId(null)
     if (searchParams.has('selected')) {
       const nextSearchParams = new URLSearchParams(searchParams)
       nextSearchParams.delete('selected')
@@ -98,7 +93,7 @@ function ClientsPage() {
     if (removed) {
       setPendingDeleteId(null)
       setActionError('')
-      if (detailsClientId === pendingDeleteId) setDetailsClientId(null)
+      if (detailsClientId === pendingDeleteId) setOpenedClientId(null)
     } else {
       setActionError('This client could not be deleted. Refresh the page and try again.')
     }
@@ -173,7 +168,7 @@ function ClientsPage() {
                     {client.phone && <span className="flex items-center gap-2"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />{client.phone}</span>}
                     <span className="flex items-center gap-2"><FileText aria-hidden="true" className="h-4 w-4 text-slate-400" />{projectCounts.get(client.id) ?? 0} projects <span className="text-slate-300">·</span> {invoiceCounts.get(client.id) ?? 0} invoices</span>
                   </div>
-                  <ClientActions client={client} onView={() => setDetailsClientId(client.id)} onEdit={() => openEditForm(client)} onDelete={() => setPendingDeleteId(client.id)} />
+                  <ClientActions client={client} onView={() => setOpenedClientId(client.id)} onEdit={() => openEditForm(client)} onDelete={() => setPendingDeleteId(client.id)} />
                 </article>
               ))}
             </div>
@@ -207,7 +202,7 @@ function ClientsPage() {
                       </td>
                       <td className="px-5 py-4 text-slate-600">{projectCounts.get(client.id) ?? 0} projects <span className="px-1 text-slate-300">·</span> {invoiceCounts.get(client.id) ?? 0} invoices</td>
                       <td className="px-5 py-4"><Badge status={client.status} /></td>
-                      <td className="px-5 py-4"><ClientActions client={client} onView={() => setDetailsClientId(client.id)} onEdit={() => openEditForm(client)} onDelete={() => setPendingDeleteId(client.id)} alignRight /></td>
+                      <td className="px-5 py-4"><ClientActions client={client} onView={() => setOpenedClientId(client.id)} onEdit={() => openEditForm(client)} onDelete={() => setPendingDeleteId(client.id)} alignRight /></td>
                     </tr>
                   ))}
                 </tbody>

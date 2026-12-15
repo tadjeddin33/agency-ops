@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { BriefcaseBusiness, Building2, FolderKanban, LayoutDashboard, ReceiptText, RotateCcw } from 'lucide-react'
 import Button from '../ui/Button.jsx'
+import Modal from '../ui/Modal.jsx'
 import { resetDemoData } from '../../services/storage.js'
 
 const navigation = [
@@ -11,6 +13,14 @@ const navigation = [
 ]
 
 function Sidebar({ mobileOpen, onClose, collapsed }) {
+  const [resetConfirmationOpen, setResetConfirmationOpen] = useState(false)
+
+  function confirmReset() {
+    resetDemoData()
+    setResetConfirmationOpen(false)
+    onClose?.()
+  }
+
   return (
     <>
       <button
@@ -54,10 +64,7 @@ function Sidebar({ mobileOpen, onClose, collapsed }) {
             variant="ghost"
             size="md"
             icon={RotateCcw}
-            onClick={() => {
-              resetDemoData()
-              onClose?.()
-            }}
+            onClick={() => setResetConfirmationOpen(true)}
             className={`w-full text-slate-500 ${collapsed ? 'md:justify-center md:px-0' : 'justify-start'}`}
           >
             <span className={collapsed ? 'md:hidden' : ''}>Reset demo data</span>
@@ -71,6 +78,17 @@ function Sidebar({ mobileOpen, onClose, collapsed }) {
           </div>
         </div>
       </aside>
+
+      <Modal open={resetConfirmationOpen} onClose={() => setResetConfirmationOpen(false)} title="Reset demo data?" footer={(
+        <>
+          <Button variant="secondary" onClick={() => setResetConfirmationOpen(false)}>Cancel</Button>
+          <Button variant="danger" icon={RotateCcw} onClick={confirmReset}>Reset demo data</Button>
+        </>
+      )}>
+        <p className="text-sm leading-6 text-slate-600">
+          This restores the original sample clients, projects, and invoices in this browser. Any changes made to the demo workspace will be replaced.
+        </p>
+      </Modal>
     </>
   )
 }

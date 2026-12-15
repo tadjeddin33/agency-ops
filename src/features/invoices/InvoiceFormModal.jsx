@@ -39,16 +39,23 @@ function InvoiceFormModal({ open, onClose, invoice, onSubmit }) {
         return {
           ...current,
           clientId: value,
-          projectId: currentProject && currentProject.clientId !== value ? '' : current.projectId,
+          projectId: current.projectId && currentProject?.clientId !== value ? '' : current.projectId,
         }
       }
 
       if (name === 'projectId' && value) {
         const project = projects.find((item) => item.id === value)
+        const previousProject = projects.find((item) => item.id === current.projectId)
+        const amountIsEmpty = !current.amount.trim()
+        const amountMatchesPreviousBudget = previousProject
+          && Number.isFinite(Number(current.amount))
+          && Number(current.amount) === Number(previousProject.budget)
         return {
           ...current,
           projectId: value,
           clientId: current.clientId || project?.clientId || '',
+          // Keep manual pricing intact; only replace an empty or still-auto-filled amount.
+          amount: project && (amountIsEmpty || amountMatchesPreviousBudget) ? String(project.budget ?? '') : current.amount,
         }
       }
 

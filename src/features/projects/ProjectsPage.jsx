@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, CircleDollarSign, Clock3, FolderKanban, ListTodo, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
@@ -35,17 +35,12 @@ function ProjectsPage() {
   const [clientFilter, setClientFilter] = useState('all')
   const [formOpen, setFormOpen] = useState(false)
   const [editingProject, setEditingProject] = useState(null)
-  const [detailsProjectId, setDetailsProjectId] = useState(null)
+  const [openedProjectId, setOpenedProjectId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
   const selectedProjectId = searchParams.get('selected')
-
-  // Deep links from Global Search open a project only after the service data is available.
-  useEffect(() => {
-    if (selectedProjectId && projects.some((project) => project.id === selectedProjectId)) {
-      setDetailsProjectId(selectedProjectId)
-    }
-  }, [projects, selectedProjectId])
+  // Derive deep-linked selection from current service data so a matching URL opens immediately.
+  const detailsProjectId = projects.some((project) => project.id === selectedProjectId) ? selectedProjectId : openedProjectId
 
   const inProgressCount = projects.filter((project) => project.status === 'in_progress').length
   const completedCount = projects.filter((project) => project.status === 'completed').length
@@ -90,7 +85,7 @@ function ProjectsPage() {
   }
 
   function closeDetails() {
-    setDetailsProjectId(null)
+    setOpenedProjectId(null)
     if (searchParams.has('selected')) {
       const nextSearchParams = new URLSearchParams(searchParams)
       nextSearchParams.delete('selected')
@@ -103,7 +98,7 @@ function ProjectsPage() {
     if (deleted) {
       setPendingDeleteId(null)
       setActionError('')
-      if (detailsProjectId === pendingDeleteId) setDetailsProjectId(null)
+      if (detailsProjectId === pendingDeleteId) setOpenedProjectId(null)
     } else {
       setActionError('This project could not be deleted. Refresh the page and try again.')
     }
@@ -213,7 +208,7 @@ function ProjectsPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-4 mt-5">
-                    <Button variant="secondary" size="sm" icon={ListTodo} onClick={() => setDetailsProjectId(project.id)}>Tasks / View</Button>
+                    <Button variant="secondary" size="sm" icon={ListTodo} onClick={() => setOpenedProjectId(project.id)}>Tasks / View</Button>
                     <div className="flex items-center gap-1">
                       <Button variant="ghost" size="sm" icon={Pencil} aria-label={`Edit ${project.title}`} title="Edit project" onClick={() => openEditForm(project)} className="px-2" />
                       <Button variant="ghost" size="sm" icon={Trash2} aria-label={`Delete ${project.title}`} title="Delete project" onClick={() => setPendingDeleteId(project.id)} className="px-2 text-rose-600 hover:bg-rose-50 hover:text-rose-700" />

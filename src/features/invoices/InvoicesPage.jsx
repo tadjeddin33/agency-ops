@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, CircleDollarSign, Eye, Pencil, Plus, ReceiptText, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
@@ -32,17 +32,12 @@ function InvoicesPage() {
   const [clientFilter, setClientFilter] = useState('all')
   const [formOpen, setFormOpen] = useState(false)
   const [editingInvoice, setEditingInvoice] = useState(null)
-  const [detailsInvoiceId, setDetailsInvoiceId] = useState(null)
+  const [openedInvoiceId, setOpenedInvoiceId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
   const selectedInvoiceId = searchParams.get('selected')
-
-  // Deep links from Global Search open an invoice only after the service data is available.
-  useEffect(() => {
-    if (selectedInvoiceId && invoices.some((invoice) => invoice.id === selectedInvoiceId)) {
-      setDetailsInvoiceId(selectedInvoiceId)
-    }
-  }, [invoices, selectedInvoiceId])
+  // Derive deep-linked selection from current service data so a matching URL opens immediately.
+  const detailsInvoiceId = invoices.some((invoice) => invoice.id === selectedInvoiceId) ? selectedInvoiceId : openedInvoiceId
 
   const summary = getInvoicesSummary(invoices)
   const clientNames = Object.fromEntries(clients.map((client) => [client.id, client.company]))
@@ -94,7 +89,7 @@ function InvoicesPage() {
   }
 
   function closeDetails() {
-    setDetailsInvoiceId(null)
+    setOpenedInvoiceId(null)
     if (searchParams.has('selected')) {
       const nextSearchParams = new URLSearchParams(searchParams)
       nextSearchParams.delete('selected')
@@ -106,7 +101,7 @@ function InvoicesPage() {
     if (remove(pendingDeleteId)) {
       setPendingDeleteId(null)
       setActionError('')
-      if (detailsInvoiceId === pendingDeleteId) setDetailsInvoiceId(null)
+      if (detailsInvoiceId === pendingDeleteId) setOpenedInvoiceId(null)
     } else {
       setActionError('This invoice could not be deleted. Refresh the page and try again.')
     }
@@ -198,7 +193,7 @@ function InvoicesPage() {
                     </div>
                     {invoice.notes && <p className="col-span-2 line-clamp-2 text-xs leading-5 text-slate-500">{invoice.notes}</p>}
                   </div>
-                  <InvoiceActions invoice={invoice} onView={() => setDetailsInvoiceId(invoice.id)} onEdit={() => openEditForm(invoice)} onDelete={() => setPendingDeleteId(invoice.id)} onMarkPaid={() => setPaid(invoice.id)} />
+                  <InvoiceActions invoice={invoice} onView={() => setOpenedInvoiceId(invoice.id)} onEdit={() => openEditForm(invoice)} onDelete={() => setPendingDeleteId(invoice.id)} onMarkPaid={() => setPaid(invoice.id)} />
                 </article>
               ))}
             </div>
@@ -235,7 +230,7 @@ function InvoicesPage() {
                       <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-800">{formatInvoiceAmount(invoice.amount)}</td>
                       <td className="px-3 py-3"><Badge status={invoice.status} className="whitespace-nowrap" /></td>
                       <td className="sticky right-0 z-10 whitespace-nowrap bg-white px-3 py-3 text-right shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.25)]">
-                        <InvoiceActions invoice={invoice} onView={() => setDetailsInvoiceId(invoice.id)} onEdit={() => openEditForm(invoice)} onDelete={() => setPendingDeleteId(invoice.id)} onMarkPaid={() => setPaid(invoice.id)} compact />
+                        <InvoiceActions invoice={invoice} onView={() => setOpenedInvoiceId(invoice.id)} onEdit={() => openEditForm(invoice)} onDelete={() => setPendingDeleteId(invoice.id)} onMarkPaid={() => setPaid(invoice.id)} compact />
                       </td>
                     </tr>
                   ))}

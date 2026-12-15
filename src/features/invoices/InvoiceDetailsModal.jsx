@@ -29,7 +29,7 @@ function InvoiceDetailsModal({ invoiceId, onClose }) {
   }
 
   return (
-    <Modal open={Boolean(invoiceId)} onClose={onClose} title={invoice?.invoiceNumber ?? 'Invoice details'} footer={(
+    <Modal open={Boolean(invoiceId)} onClose={onClose} title={invoice?.invoiceNumber ?? 'Invoice details'} printable footer={(
       <>
         {invoice && invoice.status !== 'paid' && <Button icon={CheckCircle2} onClick={handleMarkAsPaid}>Mark as Paid</Button>}
         <Button variant="secondary" icon={Printer} onClick={handlePrint}>Print</Button>
@@ -38,6 +38,13 @@ function InvoiceDetailsModal({ invoiceId, onClose }) {
     )}>
       {invoice ? (
         <article data-print-invoice className="space-y-6">
+          <div data-print-only className="mb-2 items-start justify-between border-b border-slate-200 pb-5">
+            <div>
+              <p className="text-lg font-bold tracking-tight text-slate-950">AgencyOps</p>
+              <p className="mt-1 text-sm text-slate-500">Agency &amp; Freelancer Operations</p>
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Invoice</p>
+          </div>
           <header className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Invoice</p>

@@ -1,22 +1,34 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import Button from './Button.jsx'
 
-function Modal({ open, onClose, title, children, footer }) {
+// A shared stack ensures Escape closes only the last opened modal when dialogs overlap.
+const openModalStack = []
+let bodyOverflowBeforeModals = null
+
+function Modal({ open, onClose, title, children, footer, printable = false }) {
   const titleId = useId()
   const dialogRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return undefined
 
     const previousFocus = document.activeElement
-    const previousOverflow = document.body.style.overflow
+    const modalToken = Symbol('open-modal')
+    if (openModalStack.length === 0) bodyOverflowBeforeModals = document.body.style.overflow
+    openModalStack.push(modalToken)
     document.body.style.overflow = 'hidden'
     dialogRef.current?.focus()
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        onClose?.()
+      if (event.key === 'Escape' && openModalStack.at(-1) === modalToken) {
+        event.preventDefault()
+        onCloseRef.current?.()
         return
       }
 
@@ -39,16 +51,21 @@ function Modal({ open, onClose, title, children, footer }) {
 
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = previousOverflow
+      const stackIndex = openModalStack.indexOf(modalToken)
+      const wasTopmost = openModalStack.at(-1) === modalToken
+      if (stackIndex !== -1) openModalStack.splice(stackIndex, 1)
+      document.body.style.overflow = openModalStack.length ? 'hidden' : bodyOverflowBeforeModals ?? ''
+      if (openModalStack.length === 0) bodyOverflowBeforeModals = null
       document.removeEventListener('keydown', handleKeyDown)
-      previousFocus?.focus?.()
+      if (wasTopmost) previousFocus?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 
   return (
     <div
+      data-print-modal={printable ? '' : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.()
@@ -56,6 +73,7 @@ function Modal({ open, onClose, title, children, footer }) {
     >
       <section
         ref={dialogRef}
+        data-modal-dialog
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
