@@ -127,7 +127,7 @@ function InvoicesPage() {
         <StatCard title="Overdue" value={formatInvoiceAmount(summary.overdueAmount)} icon={CircleDollarSign} subtitle="Past due invoices" />
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025]">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/2.5">
         <div className="space-y-4 border-b border-slate-100 px-5 py-4">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div>
@@ -205,7 +205,7 @@ function InvoicesPage() {
                   <col />
                   <col className="w-24" />
                   <col className="w-20" />
-                  <col className="w-[148px] lg:w-[210px] xl:w-[232px]" />
+                  <col className="w-37 lg:w-52.5 xl:w-58" />
                 </colgroup>
                 <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   <tr>
@@ -221,10 +221,10 @@ function InvoicesPage() {
                     <tr key={invoice.id}>
                       <td className="px-3 py-3">
                         <p className="truncate font-medium text-slate-800">{invoice.invoiceNumber}</p>
-                        <p className="mt-0.5 max-w-[180px] truncate text-xs text-slate-500">{clientNames[invoice.clientId] ?? 'Unknown Client'}</p>
+                        <p className="mt-0.5 max-w-45 truncate text-xs text-slate-500">{clientNames[invoice.clientId] ?? 'Unknown Client'}</p>
                       </td>
                       <td className="px-3 py-3">
-                        <p className="max-w-[180px] truncate text-slate-700">{invoice.projectId ? projectNames[invoice.projectId] ?? 'Unknown Project' : 'No project'}</p>
+                        <p className="max-w-45 truncate text-slate-700">{invoice.projectId ? projectNames[invoice.projectId] ?? 'Unknown Project' : 'No project'}</p>
                         <p className={`mt-0.5 truncate text-xs ${invoice.status === 'overdue' ? 'font-medium text-rose-600' : 'text-slate-500'}`}>{formatDate(invoice.dueDate)}</p>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-800">{formatInvoiceAmount(invoice.amount)}</td>
