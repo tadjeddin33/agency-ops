@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Building2, Eye, FileText, Mail, Pencil, Phone, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -19,6 +20,7 @@ const statusFilters = [
 ]
 
 function ClientsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const clients = useServiceData(getAll)
   const projects = useServiceData(getProjects)
   const invoices = useServiceData(getInvoices)
@@ -29,6 +31,15 @@ function ClientsPage() {
   const [detailsClientId, setDetailsClientId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const selectedClientId = searchParams.get('selected')
+
+  // Deep links from Global Search open a client only after the service data is available.
+  useEffect(() => {
+    if (selectedClientId && clients.some((client) => client.id === selectedClientId)) {
+      setDetailsClientId(selectedClientId)
+    }
+  }, [clients, selectedClientId])
+
   const activeCount = clients.filter((client) => client.status === 'active').length
   const inactiveCount = clients.length - activeCount
   const normalizedSearch = search.trim().toLowerCase()
@@ -71,6 +82,15 @@ function ClientsPage() {
   function clearFilters() {
     setSearch('')
     setStatusFilter('all')
+  }
+
+  function closeDetails() {
+    setDetailsClientId(null)
+    if (searchParams.has('selected')) {
+      const nextSearchParams = new URLSearchParams(searchParams)
+      nextSearchParams.delete('selected')
+      setSearchParams(nextSearchParams, { replace: true })
+    }
   }
 
   function confirmDelete() {
@@ -198,7 +218,7 @@ function ClientsPage() {
       </section>
 
       {formOpen && <ClientFormModal key={editingClient?.id ?? 'new-client'} open={formOpen} client={editingClient} onClose={closeForm} onSubmit={saveClient} />}
-      {detailsClientId && <ClientDetailsModal clientId={detailsClientId} onClose={() => setDetailsClientId(null)} />}
+      {detailsClientId && <ClientDetailsModal clientId={detailsClientId} onClose={closeDetails} />}
 
       <Modal open={Boolean(pendingDeleteId)} onClose={() => setPendingDeleteId(null)} title="Delete client?" footer={(
         <>

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, CircleDollarSign, Eye, Pencil, Plus, ReceiptText, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -22,6 +23,7 @@ const statusFilters = [
 ]
 
 function InvoicesPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const invoices = useServiceData(getAll)
   const clients = useServiceData(getClients)
   const projects = useServiceData(getProjects)
@@ -33,6 +35,15 @@ function InvoicesPage() {
   const [detailsInvoiceId, setDetailsInvoiceId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const selectedInvoiceId = searchParams.get('selected')
+
+  // Deep links from Global Search open an invoice only after the service data is available.
+  useEffect(() => {
+    if (selectedInvoiceId && invoices.some((invoice) => invoice.id === selectedInvoiceId)) {
+      setDetailsInvoiceId(selectedInvoiceId)
+    }
+  }, [invoices, selectedInvoiceId])
+
   const summary = getInvoicesSummary(invoices)
   const clientNames = Object.fromEntries(clients.map((client) => [client.id, client.company]))
   const projectNames = Object.fromEntries(projects.map((project) => [project.id, project.title]))
@@ -80,6 +91,15 @@ function InvoicesPage() {
     setSearch('')
     setStatusFilter('all')
     setClientFilter('all')
+  }
+
+  function closeDetails() {
+    setDetailsInvoiceId(null)
+    if (searchParams.has('selected')) {
+      const nextSearchParams = new URLSearchParams(searchParams)
+      nextSearchParams.delete('selected')
+      setSearchParams(nextSearchParams, { replace: true })
+    }
   }
 
   function confirmDelete() {
@@ -227,7 +247,7 @@ function InvoicesPage() {
       </section>
 
       {formOpen && <InvoiceFormModal key={editingInvoice?.id ?? 'new-invoice'} open={formOpen} invoice={editingInvoice} onClose={closeForm} onSubmit={saveInvoice} />}
-      {detailsInvoiceId && <InvoiceDetailsModal invoiceId={detailsInvoiceId} onClose={() => setDetailsInvoiceId(null)} />}
+      {detailsInvoiceId && <InvoiceDetailsModal invoiceId={detailsInvoiceId} onClose={closeDetails} />}
 
       <Modal open={Boolean(pendingDeleteId)} onClose={() => setPendingDeleteId(null)} title="Delete invoice?" footer={(
         <>

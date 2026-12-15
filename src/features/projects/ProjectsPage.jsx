@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, CircleDollarSign, Clock3, FolderKanban, ListTodo, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -25,6 +26,7 @@ const currentDate = new Date()
 const today = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`
 
 function ProjectsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const projects = useServiceData(getAll)
   const clients = useServiceData(getClients)
   const invoices = useServiceData(getInvoices)
@@ -36,6 +38,14 @@ function ProjectsPage() {
   const [detailsProjectId, setDetailsProjectId] = useState(null)
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const selectedProjectId = searchParams.get('selected')
+
+  // Deep links from Global Search open a project only after the service data is available.
+  useEffect(() => {
+    if (selectedProjectId && projects.some((project) => project.id === selectedProjectId)) {
+      setDetailsProjectId(selectedProjectId)
+    }
+  }, [projects, selectedProjectId])
 
   const inProgressCount = projects.filter((project) => project.status === 'in_progress').length
   const completedCount = projects.filter((project) => project.status === 'completed').length
@@ -77,6 +87,15 @@ function ProjectsPage() {
     setSearch('')
     setStatusFilter('all')
     setClientFilter('all')
+  }
+
+  function closeDetails() {
+    setDetailsProjectId(null)
+    if (searchParams.has('selected')) {
+      const nextSearchParams = new URLSearchParams(searchParams)
+      nextSearchParams.delete('selected')
+      setSearchParams(nextSearchParams, { replace: true })
+    }
   }
 
   function confirmDelete() {
@@ -208,7 +227,7 @@ function ProjectsPage() {
       </section>
 
       {formOpen && <ProjectFormModal key={editingProject?.id ?? 'new-project'} open={formOpen} project={editingProject} onClose={closeForm} onSubmit={saveProject} />}
-      {detailsProjectId && <ProjectDetailsModal projectId={detailsProjectId} onClose={() => setDetailsProjectId(null)} />}
+      {detailsProjectId && <ProjectDetailsModal projectId={detailsProjectId} onClose={closeDetails} />}
 
       <Modal open={Boolean(pendingDeleteId)} onClose={() => setPendingDeleteId(null)} title="Delete project?" footer={(
         <>
